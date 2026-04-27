@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema Industrial de Cálculos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <div class="header-tag">SMCI</div>
+        <h1>Sistema de Cálculos Industriais</h1>
+        <p>Ferramentas de apoio à tomada de decisão</p>
+    </div>
+</header>
+
+<nav class="nav">
+    <button class="nav-btn active" data-target="fornecedor">Fornecedores</button>
+    <button class="nav-btn" data-target="financeiro">Projeção Financeira</button>
+    <button class="nav-btn" data-target="sensor">Sensores</button>
+    <button class="nav-btn" data-target="temperatura">Temperatura</button>
+    <button class="nav-btn" data-target="resistencia">Resistência</button>
+</nav>
+
+<main class="main">
+
+    <section class="card active" id="fornecedor">
+        <div class="card-header">
+            <span class="card-num">01</span>
+            <div>
+                <h2>Avaliação de Fornecedores</h2>
+                <p class="card-desc">Média ponderada:</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label>Preço <span class="badge">40%</span></label>
+                <input type="number" id="f-preco" min="0" max="10" step="0.1" placeholder="0 - 10" />
+            </div>
+            <div class="field">
+                <label>Qualidade <span class="badge">35%</span></label>
+                <input type="number" id="f-qualidade" min="0" max="10" step="0.1" placeholder="0 - 10" />
+            </div>
+            <div class="field">
+                <label>Tempo de Entrega <span class="badge">25%</span></label>
+                <input type="number" id="f-entrega" min="0" max="10" step="0.1" placeholder="0 - 10" />
+            </div>
+        </div>
+        <button class="btn" onclick="calcFornecedor()">Calcular</button>
+
+        <div class="result" id="r-fornecedor"></div>
+    </section>
+
+    <section class="card" id="financeiro">
+        <div class="card-header">
+            <span class="card-num">02</span>
+            <div>
+                <h2>Projeção Financeira</h2>
+                <p class="card-desc">Juros compostos / Taxa máxima aceita: 8% ao ano</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label>Capital Inicial (R$)</label>
+                <input type="number" id="fi-capital" placeholder="Ex: 100000" />
+            </div>
+            <div class="field">
+                <label>Taxa de Juros (% ao ano)</label>
+                <input type="number" id="fi-taxa" placeholder="Ex: 6.5" step="0.1" />
+            </div>
+            <div class="field">
+                <label>Período (anos)</label>
+                <input type="number" id="fi-periodo" placeholder="Ex: 5" min="1" />
+            </div>
+        </div>
+        <button class="btn" onclick="calcFinanceiro()">Calcular</button>
+
+        <div class="result" id="r-financeiro"></div>
+    </section>
+
+    <section class="card" id="sensor">
+        <div class="card-header">
+            <span class="card-num">03</span>
+            <div>
+                <h2>Controle de Sensores Industriais</h2>
+                <p class="card-desc">Conversão Decimal (CLP)</p>
+            </div>
+        </div>
+
+        <div class="form-grid" style="--cols:1">
+            <div class="field">
+                <label>Leitura do Sensor</label>
+                <input type="number" id="s-valor" min="0" max="255" placeholder="Ex: 178" />
+                <input type="range" id="s-range" min="0" max="255" value="128"
+                       oninput="document.getElementById('s-valor').value=this.value" />
+            </div>
+        </div>
+        <button class="btn" onclick="calcSensor()">Converter</button>
+
+        <div class="result" id="r-sensor"></div>
+    </section>
+
+    <section class="card" id="temperatura">
+        <div class="card-header">
+            <span class="card-num">04</span>
+            <div>
+                <h2>Conversão de Temperaturas</h2>
+                <p class="card-desc">Celsius · Kelvin · Fahrenheit</p>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="field" style="grid-column: span 2">
+                <label>Valor</label>
+                <input type="number" id="t-valor" placeholder="Ex: 100" step="0.1" />
+            </div>
+            <div class="field">
+                <label>Escala de origem</label>
+                <select id="t-escala">
+                    <option value="C">Celsius (°C)</option>
+                    <option value="K">Kelvin (K)</option>
+                    <option value="F">Fahrenheit (°F)</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn" onclick="calcTemperatura()">Converter</button>
+
+        <div class="result" id="r-temperatura"></div>
+    </section>
+
+    <section class="card" id="resistencia">
+        <div class="card-header">
+            <span class="card-num">05</span>
+            <div>
+                <h2>Resistência Equivalente</h2>
+                <p class="card-desc">Circuitos em série e paralelo</p>
+            </div>
+        </div>
+
+        <div class="form-grid" style="--cols:2">
+            <div class="field" style="grid-column: span 2">
+                <label>Tipo de circuito</label>
+                <div class="radio-group">
+                    <label class="radio-opt">
+                        <input type="radio" name="tipo" value="serie" checked /> Série
+                    </label>
+                    <label class="radio-opt">
+                        <input type="radio" name="tipo" value="paralelo" /> Paralelo
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div id="res-inputs" class="res-inputs">
+            <div class="field res-field">
+                <label>R1 (Ω)</label>
+                <input type="number" class="res-val" placeholder="Ex: 100" min="0" />
+            </div>
+            <div class="field res-field">
+                <label>R2 (Ω)</label>
+                <input type="number" class="res-val" placeholder="Ex: 220" min="0" />
+            </div>
+        </div>
+
+        <div class="res-actions">
+            <button class="btn-outline" onclick="addResistencia()">Adicionar</button>
+            <button class="btn-outline danger" onclick="removeResistencia()">Remover</button>
+        </div>
+
+        <button class="btn" onclick="calcResistencia()">Calcular</button>
+        <div class="result" id="r-resistencia"></div>
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
